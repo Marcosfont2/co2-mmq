@@ -1,11 +1,5 @@
-
-// Passos:
-//   1. ignora as linhas de comentário (começam com '#')
-//   2. ignora meses sem medida (valor negativo, ex.: -99.99)
-//   3. calcula a média anual de CO2
-//   4. descartei anos incompletos (menos de MIN_MESES meses válidos)
-//   5. cria a coluna t = ano - primeiro ano + 1  (t = 1, 2, 3, ...)
-
+#include <array>
+#include <cmath>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -17,70 +11,95 @@ using namespace std;
 
 const string ARQ_ENTRADA = "data/raw/co2_mm_mlo.txt";
 const string ARQ_SAIDA = "data/co2_anual.csv";
-const int MIN_MESES = 12;  // só aceita ano com os 12 meses medidos
+const int MIN_MESES = 12;
 
 struct SomaAno {
     double soma = 0;
     int meses = 0;
+    array<bool, 12> encontrados{};
 };
 
 int main() {
     ifstream arq(ARQ_ENTRADA);
     if (!arq) {
-        cerr << "Não encontrei " << ARQ_ENTRADA << "\n";
-        cerr << "Rode antes: make baixar\n";
+        cerr << "Não encontrei " << ARQ_ENTRADA << "\nRode antes: make baixar\n";
         return 1;
     }
 
-    map<int, SomaAno> anos;  // ano -> soma e quantidade de meses válidos
-    int mesesFaltando = 0;
+    map<int, SomaAno> anos;
+    int mesesFaltando = 0, numeroLinha = 0;
     string linha;
-
     while (getline(arq, linha)) {
-        if (linha.empty() || linha[0] == '#') continue;
+        numeroLinha++;
+        const auto inicio = linha.find_first_not_of(" \t\r");
+        if (inicio == string::npos || linha[inicio] == '#') continue;
 
-        // colunas: ano  mes  data_decimal  media_mensal  ...
         istringstream ss(linha);
         int ano, mes;
         double dataDecimal, media;
-        if (!(ss >> ano >> mes >> dataDecimal >> media)) continue;
-
-        anos[ano];  // garante que o ano existe, mesmo se todos os meses faltarem
-
-        if (media < 0) {  // valor negativo = mês sem medida
+        if (!(ss >> ano >> mes >> dataDecimal >> media) || ano <= 0 ||
+            mes < 1 || mes > 12 || !isfinite(dataDecimal) || !isfinite(media) || media == 0) {
+            cerr << "Dados inválidos na linha " << numeroLinha << " de " << ARQ_ENTRADA << "\n";
+            return 1;
+        }
+        SomaAno& s = anos[ano];
+        if (s.encontrados[mes - 1]) {
+            cerr << "Mês repetido na linha " << numeroLinha << ": " << ano << "/" << mes << "\n";
+            return 1;
+        }
+        s.encontrados[mes - 1] = true;
+        if (media < 0) {
             mesesFaltando++;
             continue;
         }
-        anos[ano].soma += media;
-        anos[ano].meses++;
+        s.soma += media;
+        if (!isfinite(s.soma)) {
+            cerr << "Somatório inválido para o ano " << ano << "\n";
+            return 1;
+        }
+        s.meses++;
+    }
+    if (arq.bad()) {
+        cerr << "Falha ao ler " << ARQ_ENTRADA << "\n";
+        return 1;
+    }
+
+    int primeiroAno = -1, anosMantidos = 0;
+    for (const auto& par : anos) {
+        if (par.second.meses == MIN_MESES) {
+            if (primeiroAno == -1) primeiroAno = par.first;
+            anosMantidos++;
+        }
+    }
+    if (anosMantidos == 0) {
+        cerr << "Nenhum ano com 12 médias mensais válidas em " << ARQ_ENTRADA << "\n";
+        return 1;
     }
 
     ofstream saida(ARQ_SAIDA);
-    saida << setprecision(8);
-    saida << "ano,t,co2_ppm\n";
-
-    int primeiroAno = -1;
-    int anosMantidos = 0;
-
+    if (!saida) {
+        cerr << "Não foi possível abrir " << ARQ_SAIDA << " para escrita\n";
+        return 1;
+    }
+    saida << setprecision(8) << "ano,t,co2_ppm\n";
     cout << "Anos descartados (menos de " << MIN_MESES << " meses válidos):\n";
     for (const auto& par : anos) {
         int ano = par.first;
         const SomaAno& s = par.second;
-
         if (s.meses < MIN_MESES) {
             cout << "  " << ano << " -> " << s.meses << " meses válidos\n";
             continue;
         }
-        if (primeiroAno == -1) primeiroAno = ano;
-
         int t = ano - primeiroAno + 1;
-        double media = s.soma / s.meses;
-        saida << ano << "," << t << "," << media << "\n";
-        anosMantidos++;
+        saida << ano << "," << t << "," << s.soma / s.meses << "\n";
     }
-
+    saida.close();
+    if (!saida) {
+        cerr << "Falha ao escrever " << ARQ_SAIDA << "\n";
+        return 1;
+    }
     cout << "\nMeses sem medida no arquivo: " << mesesFaltando << "\n";
     cout << "Anos mantidos: " << anosMantidos << " (primeiro ano = " << primeiroAno << ")\n";
     cout << "Tabela gerada em " << ARQ_SAIDA << "\n";
-    return anosMantidos > 0 ? 0 : 1;
+    return 0;
 }
