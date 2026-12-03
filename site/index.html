@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CO₂ em Mauna Loa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: sério e direto, como a editoria de gráficos de um jornal; o manifesto é a única parte em tom de alerta.
+   IDEA: a curva de Keeling em Mauna Loa, contada como uma reportagem científica.
+   PICTURE: faixa escura com os três indicadores ao vivo, depois o dashboard do grupo.
+   COLOUR and TYPE: mesma paleta e fontes do dashboard (azul-tinta, laranja de destaque), números em mono.
+   LAYOUT: coluna única de até 1040px, navegação fixa, uma seção por passo do trabalho. */
+:root{color-scheme:light;--ink:#1c1c1c;--mut:#5c5c5c;--bg:#f5f5f4;--card:#fff;--line:#dcdcdc;--hi:#a20025;--blue:#00a1e4;--yel:#f7c600;--night:#1c1c1c;--hot:#a20025}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:clip}
+h1,h2,h3{font-family:"Anonymous Pro",ui-monospace,monospace;letter-spacing:-.01em;line-height:1.12;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700}
+h2{font-size:clamp(1.6rem,3.4vw,2rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:700}
+.hero{background:var(--night);color:#f0f0f0;padding:44px 0 34px}
+.hero .in{max-width:1040px;margin:0 auto;padding:0 18px}
+.hero p.lead{max-width:62ch;color:#b8b8b8;font-size:1.08rem;margin:0 0 26px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #3a3a3a;border-radius:0;overflow:hidden}
+.kpi{padding:22px 26px;border-left:1px solid #3a3a3a}
+.kpi:first-child{border-left:0}
+.kpi .l{font-family:"Anonymous Pro",ui-monospace,monospace;font-size:.86rem;font-weight:700;letter-spacing:.06em;color:#a8a8a8;margin:0 0 6px}
+.kpi .v{font:500 clamp(2rem,4.2vw,2.8rem)/1.1 "Geist Mono",ui-monospace,monospace;color:#ececec;white-space:nowrap}
+.kpi .v small{font-size:1rem;color:#a8a8a8;margin-left:10px}
+.kpi.hot .v{color:var(--yel)}
+.kpi .s{font-size:.82rem;color:#909090;margin:8px 0 0}
+.fonte{font-size:.82rem;color:#909090;margin:12px 2px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#909090;display:inline-block}
+.dot.on{background:var(--blue);box-shadow:0 0 0 3px #00a1e433}
+@media(max-width:760px){.kpis{grid-template-columns:1fr}.kpi{border-left:0;border-top:1px solid #3a3a3a}.kpi:first-child{border-top:0}}
+nav{position:sticky;top:0;z-index:50;box-shadow:0 2px 8px #0003;background:var(--ink);display:flex;gap:2px;overflow-x:auto;padding:0 12px}
+nav a{color:#d6d6d6;text-decoration:none;padding:15px 12px;white-space:nowrap;font-size:.92rem;flex:none}
+nav a:hover,nav a:focus-visible{color:#fff;background:#333;outline:none}
+nav a.at{color:#fff;box-shadow:inset 0 -3px 0 var(--yel)}
+main{max-width:1040px;margin:0 auto;padding:0 18px}
+section{padding:50px 0 10px}
+.card{background:var(--card);border:1px solid #000;border-radius:0;padding:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;margin:4px 0 14px}
+.ctl label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.9rem;min-height:32px}
+.sw{width:14px;height:4px;border-radius:0;display:inline-block}
+.chart{position:relative;height:430px}
+.slider{display:flex;align-items:center;gap:12px;margin:14px 0 0;flex-wrap:wrap}
+.slider input{flex:1;min-width:180px;accent-color:var(--hi);height:32px}
+.slider b{font-size:1.4rem;font-family:"Anonymous Pro",ui-monospace,monospace;min-width:3.2ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:780px){.grid,.g3{grid-template-columns:1fr}.chart{height:340px}}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.w{white-space:normal;text-align:left}
+th{font-weight:600;color:var(--mut);font-size:.82rem}
+tr.best td{background:#f9e6ea;font-weight:600}
+.bar{height:8px;background:#e8e8e8;border-radius:0;min-width:70px;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:0}
+tr.best .bar i{background:var(--hi)}
+.scroll{overflow-x:auto}
+.p{max-width:70ch}
+.note{border-left:4px solid var(--hi);background:#faecef;padding:10px 14px;border-radius:0;margin:16px 0}
+.todo{border:1px solid #000;border-radius:0;padding:16px;color:var(--mut);background:#fff}
+pre{background:var(--ink);color:#f0f0f0;padding:14px;border-radius:0;overflow-x:auto;font-size:.88rem}
+code{background:#ececec;padding:1px 5px;border-radius:0;overflow-wrap:anywhere}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+ol.c li,ul.l li{margin:8px 0}
+.dl{display:flex;flex-wrap:wrap;gap:8px 16px}
+a{color:var(--hi)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cardimg{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:var(--night);color:#fff;text-decoration:none;border-radius:0}
+.cardimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.cardimg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 0%,rgba(0,0,0,.35) 38%,rgba(0,0,0,0) 62%)}
+.cardimg .ct{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:22px 22px 24px}
+.cardimg b{font:700 clamp(1.4rem,2.4vw,1.9rem)/1.1 "Anonymous Pro",ui-monospace,monospace;text-wrap:balance}
+.cardimg i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;margin-bottom:4px;transition:transform .2s}
+.cardimg:hover img,.cardimg:focus-visible img{transform:scale(1.05)}
+.cardimg:hover i,.cardimg:focus-visible i{transform:translateX(3px)}
+.cardimg:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+@media(max-width:640px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}.cardimg{aspect-ratio:16/11}}
+body.vmode .home{display:none}
+.view{min-height:70vh}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;margin-bottom:10px}
+.prox{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
+.prox a{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+@media(prefers-reduced-motion:reduce){.cardimg img,.cardimg i{transition:none}}
+.resumo p{margin:0 0 12px}.resumo p:last-child{margin:0}
+.eq{font:700 clamp(1.25rem,2.6vw,1.6rem)/1.3 "Anonymous Pro",ui-monospace,monospace;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px;padding-bottom:12px;border-bottom:1px solid #000}
+.eq span{font:600 .95rem "Geist Mono",ui-monospace,monospace;color:var(--hi);white-space:nowrap}
+.chamada{border-left:4px solid var(--hi);padding:4px 0 4px 20px;margin:8px 0 28px}
+.chamada p{font:400 clamp(1.15rem,2.2vw,1.45rem)/1.45 "Anonymous Pro",ui-monospace,monospace;margin:0 0 12px}
+h3.mt{margin-top:10px}
+h4{font:700 1.08rem/1.2 "Anonymous Pro",ui-monospace,monospace;margin:26px 0 6px}
+.resumo{margin:6px 0 26px;max-width:70ch}
+.resumo .rot{font:700 .95rem "Anonymous Pro",ui-monospace,monospace;color:var(--hi);margin:0 0 6px}
+.resumo .eq{font:500 clamp(1.1rem,2.4vw,1.5rem)/1.3 "Geist Mono",ui-monospace,monospace;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.resumo .eq span{font-size:.95rem;color:var(--mut)}
+.imp{display:flex;flex-direction:column}
+.imp h3{margin:0 0 10px}
+.imp .box{flex:1;border:2px solid #000;background:var(--card);padding:18px 20px}
+.imp .box p{margin:0 0 12px}
+.imp .box p:last-child{margin:0}
+.eixos{margin:18px 0 8px}
+.eixos .box{font-size:.93rem}
+h3.mt2{margin-top:30px}
+.manif{max-width:72ch;margin:0 auto}
+.manif p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.manif .chamada p{text-align:left;hyphens:manual}
+.banner{position:relative;padding:0;min-height:clamp(340px,62vh,620px);display:flex;align-items:flex-end;background:var(--night);overflow:hidden}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(28,28,28,1) 0%,rgba(28,28,28,.7) 45%,rgba(28,28,28,.3) 100%)}
+@media(min-width:760px){.banner img{left:auto;right:-18%;width:88%;object-position:50% 55%}
+.banner::after{background:linear-gradient(to top,rgba(28,28,28,1) 0%,rgba(28,28,28,0) 35%),linear-gradient(to right,rgba(28,28,28,1) 30%,rgba(28,28,28,.55) 50%,rgba(28,28,28,0) 75%)}}
+.banner figure{position:relative;z-index:1;margin:0 auto;width:100%;max-width:1040px;padding:0 18px clamp(28px,5vw,56px)}
+.banner blockquote{margin:0;max-width:22ch;font:italic 400 clamp(2.2rem,6vw,4.4rem)/1.04 "Instrument Serif",Georgia,serif;color:#fff;text-wrap:balance}
+.banner figcaption{margin-top:14px;font:700 1rem "Anonymous Pro",ui-monospace,monospace;color:var(--yel);letter-spacing:.04em}
+.refs{max-width:80ch}
+.refs h3{margin-top:22px}
+.refs li{overflow-wrap:anywhere}
+.view:not(#tabelas)>h2,.view:not(#tabelas)>h3,.view:not(#tabelas)>.back,.view:not(#tabelas) .p,.view:not(#tabelas) .resumo{max-width:650px;margin-left:auto;margin-right:auto}
+.view:not(#tabelas)>.back{display:flex}
+.view:not(#tabelas) .p p,.view:not(#tabelas) .p li,.view:not(#tabelas) .note,.view:not(#tabelas) .resumo p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.view:not(#tabelas) .resumo .rot,.view:not(#tabelas) .resumo .eq{text-align:left}
+footer{margin-top:56px;padding:24px 18px;background:var(--ink);color:#bdbdbd;text-align:center;font-size:.88rem}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Seções">
+<a href="#importancia">Importância</a><a href="#explorar">Explore</a><a href="#manifesto">Manifesto</a><a href="#equipe">Equipe</a><a href="#referencias">Referências</a>
+</nav>
+
+<section class="banner home" aria-label="Citação">
+<img src="img/banner.jpg" alt="Árvore isolada em meio à floresta queimada na Amazônia, vista do alto">
+<figure>
+<blockquote>“A Terra está falando, ela nos diz que não temos mais tempo.”</blockquote>
+<figcaption>— Txai Suruí</figcaption>
+</figure>
+</section>
+
+<header class="hero home" id="topo">
+<div class="in">
+<h1>O CO₂ na atmosfera não para de subir, e está acelerando</h1>
+<p class="lead">Concentração média anual medida em Mauna Loa (NOAA), de <span id="y0">1959</span> a <span id="y1">2025</span>, ajustada por seis modelos de mínimos quadrados. Trabalho da Unidade 3 de Cálculo Numérico, UFRN.</p>
+<div class="kpis">
+<div class="kpi hot"><p class="l">ANOMALIA DE TEMPERATURA GLOBAL</p><div class="v"><span id="kTemp">+1.55</span><small>°C</small></div><p class="s" id="sTemp">em relação à média de 1951–1980 · out/2026</p></div>
+<div class="kpi"><p class="l">NÍVEIS ATUAIS DE CO₂</p><div class="v"><span id="kCo2">428.43</span><small>ppm</small></div><p class="s" id="sCo2">tendência diária · 01/12/2026</p></div>
+<div class="kpi"><p class="l">NÍVEIS DE METANO</p><div class="v"><span id="kCh4">1943.59</span><small>ppb</small></div><p class="s" id="sCh4">tendência mensal · ago/2026</p></div>
+</div>
+<p class="fonte"><span class="dot" id="dot"></span><span id="status">Valores de 02/12/2026. Buscando dados ao vivo…</span></p>
+</div>
+</header>
+
+
+<main>
+
+<!-- ============ IMPORTÂNCIA ============ -->
+<section id="importancia" class="home">
+<div class="manif">
+<h2>A importância de acompanhar o CO₂</h2>
+<h3>O que o dado representa</h3>
+<p>O dióxido de carbono (CO₂) é um gás de efeito estufa. Ele deixa passar a luz solar, mas absorve parte da radiação infravermelha que a Terra emite de volta ao espaço, e essa energia retida aquece a atmosfera. Por isso, a concentração de CO₂, medida em partes por milhão (ppm), é um dos indicadores mais diretos da pressão que a atividade humana exerce sobre o clima.</p>
+<p>Os dados deste trabalho vêm do Observatório de Mauna Loa (Havaí), da NOAA. A série começou com Charles Keeling, em 1958. A primeira medição, em março de 1958, foi de 313 ppm. Usamos as médias anuais de 1959 a 2025: o valor foi de 315,98 ppm em 1959 e chegou a 427,35 ppm em 2025, um aumento de cerca de 111 ppm (35%). Antes da Revolução Industrial, a concentração era de cerca de 280 ppm ou menos. E o recorde segue sendo quebrado: em maio de 2026, a média mensal chegou a 432,3 ppm, a maior da série.</p>
+</div>
+<div class="g3 eixos">
+<div class="imp"><h3>Meio ambiente</h3>
+<div class="box">
+<p><b>Clima.</b> Mais CO₂ significa mais calor retido, o que provoca derretimento de gelo, elevação do nível do mar e ondas de calor, secas e chuvas extremas mais intensas.</p>
+<p><b>Oceanos.</b> Parte do CO₂ emitido é absorvida pela água do mar, onde reage formando ácido carbônico (CO₂ + H₂O ⇌ H₂CO₃). O resultado é a acidificação dos oceanos, que ameaça corais, moluscos e toda a cadeia alimentar marinha.</p>
+<p><b>Biodiversidade.</b> Com 2 °C de aquecimento, o número de espécies de plantas e vertebrados que perdem mais da metade da área onde vivem é o dobro do que com 1,5 °C; entre os insetos, é o triplo.</p>
+</div></div>
+<div class="imp"><h3>Economia</h3>
+<div class="box">
+<p>Os custos aparecem em perdas agrícolas, danos à infraestrutura, queda de produtividade no calor e gastos com saúde e desastres. Um estudo da ETH Zurique, do IIASA e da Universidade de Delaware estima que, com 3 °C de aquecimento, o PIB mundial pode cair até 10%, com os piores impactos nos países menos desenvolvidos. O estudo, inclusive, deixa de fora secas, elevação do mar e pontos de ruptura do clima, então o custo total tende a ser maior. Limitar o aquecimento a 1,5 °C poderia reduzir os custos econômicos globais em cerca de dois terços.</p>
+<p>Adaptar-se também compensa: uma análise da London School of Economics (Grantham Institute) aponta relações benefício-custo medianas de cerca de 4 para 1 em investimentos de adaptação. Ou seja, agir cedo é mais barato do que pagar a conta depois.</p>
+</div></div>
+<div class="imp"><h3>Humanidade</h3>
+<div class="box">
+<p>O efeito sobre as pessoas é alimentar, sanitário e social. O calor extremo adoece e mata, as mudanças no regime de chuvas ameaçam a segurança alimentar e hídrica, e quem tem menos recursos é quem menos consegue se proteger. No Brasil, isso pesa sobre o semiárido nordestino, sobre a Amazônia e sobre cidades costeiras como as do litoral potiguar.</p>
+</div></div>
+</div>
+<div class="manif">
+<h3 class="mt2">Por que é um bom objeto de estudo para o MMQ</h3>
+<p>O CO₂ de Mauna Loa é uma série longa, contínua e confiável. Isso permite fazer uma pergunta com rigor matemático: a concentração cresce em linha reta ou está acelerando? Na prática, a resposta depende do modelo ajustado. Nos nossos resultados, o quadrático (R² ≈ 0,9995) superou o linear (R² ≈ 0,981), com coeficiente do termo em t² positivo, o que indica aceleração. E isso bate com o mundo real: na primeira metade da década de 2020, o aumento médio foi de 2,61 ppm por ano, contra os 1,33 a 1,79 ppm que os cenários mais ambiciosos do IPCC exigem.</p>
+<h3 class="mt2">Conclusão</h3>
+<p>O CO₂ atmosférico é uma ponte entre a física, a química, a economia e a vida das pessoas. Medi-lo, modelá-lo e projetá-lo é o primeiro passo para decidir com base em evidência, e é isso que este trabalho se propõe a fazer.</p>
+</div>
+</section>
+
+<!-- ============ MENU COM IMAGENS ============ -->
+<section id="explorar" class="home">
+<h2>Explore o trabalho</h2>
+<div class="cards">
+<a class="cardimg" href="#dashboard"><img src="img/dashboard.jpg" alt="" loading="lazy"><span class="ct"><b>Dashboard</b><i aria-hidden="true">→</i></span></a>
+<a class="cardimg" href="#analise"><img src="img/analise.jpg" alt="" loading="lazy"><span class="ct"><b>Análise do R²</b><i aria-hidden="true">→</i></span></a>
+<a class="cardimg" href="#modelo"><img src="img/modelo.jpg" alt="" loading="lazy"><span class="ct"><b>Modelo escolhido</b><i aria-hidden="true">→</i></span></a>
+<a class="cardimg" href="#metodo"><img src="img/metodo.jpg" alt="" loading="lazy"><span class="ct"><b>Metodologia</b><i aria-hidden="true">→</i></span></a>
+<a class="cardimg" href="#tabelas"><img src="img/tabelas.jpg" alt="" loading="lazy"><span class="ct"><b>Tabelas</b><i aria-hidden="true">→</i></span></a>
+<a class="cardimg" href="https://github.com/Marcosfont2/co2-mmq" target="_blank" rel="noopener"><img src="img/codigo.jpg" alt="" loading="lazy"><span class="ct"><b>Código</b><i aria-hidden="true">↗</i></span></a>
+</div>
+</section>
+
+<!-- ============ MANIFESTO ============ -->
+<section id="manifesto" class="home">
+<div class="manif">
+<h2>Manifesto</h2>
+<div class="chamada">
+<p>Em 67 anos, o CO₂ subiu 111 ppm e o ritmo de alta triplicou: de 0,8 para 2,6 ppm por ano. Nossos próprios modelos mostram que a curva não está só subindo, está acelerando.</p>
+<p><b>Os dados já falaram. Falta a gente agir, e tem que ser agora.</b></p>
+</div>
+<h3 class="mt">Manifesto pelo Ar que Respiramos: 427 ppm e contando</h3>
+<h4>Introdução</h4>
+<p>Desde 1958, no alto do vulcão Mauna Loa, no Havaí, a concentração de dióxido de carbono (CO₂) na atmosfera é medida sem interrupção. A série foi iniciada por Charles Keeling em 1958, com 313 ppm registrados em março daquele ano. Neste trabalho, usamos as médias anuais da NOAA de 1959 a 2025 e ajustamos seis modelos pelo Método dos Mínimos Quadrados. Este manifesto parte do que esses números mostram.</p>
+<h4>O registro: o que os nossos dados dizem</h4>
+<p>Em 1959, a média anual era de 315,98 ppm. Em 2025, foi de 427,35 ppm. São 111 ppm a mais em 67 anos, um aumento de 35% em pouco mais de seis décadas. Antes da Revolução Industrial, o valor era de cerca de 280 ppm, e em 800 mil anos de registro em gelo o CO₂ nunca passou de cerca de 300 ppm.</p>
+<p>O pior é o ritmo. O ajuste quadrático teve R² ≈ 0,9995, contra 0,981 do linear, e seu coeficiente do termo em t² é positivo, ou seja, a curva acelera. Pela derivada do nosso modelo, o CO₂ subia cerca de 0,8 ppm por ano no início da série e hoje sobe cerca de 2,6 ppm por ano, mais de três vezes mais rápido. O mundo real confirma: na primeira metade da década de 2020, a alta média foi de 2,61 ppm por ano, enquanto os cenários mais ambiciosos do IPCC pedem de 1,33 a 1,79 ppm. E em maio de 2026 a média mensal chegou a 432,3 ppm, a maior de toda a série.</p>
+<h4>A atmosfera e o Acordo de Paris</h4>
+<p>Em 2015, os países se comprometeram, em Paris, a manter o aquecimento “bem abaixo de 2 °C” e a buscar 1,5 °C. Mas os compromissos de redução apresentados hoje implicam cortar apenas 12% das emissões até 2035 em relação a 2019, quando o necessário para 1,5 °C seria cerca de 55%. A atmosfera não pertence a nenhum país, e o custo de poluí-la é pago de forma desigual: pelos mais pobres, pelos mais jovens e por quem ainda vai nascer.</p>
+<h4>Apelo à ação</h4>
+<p>Exigimos que a atmosfera seja tratada como patrimônio comum, com metas verificáveis e acordos que se cumpram. A economia também exige isso: limitar o aquecimento a 1,5 °C, em vez de 3 °C, poderia reduzir os custos econômicos globais em cerca de dois terços. Cortar emissões é, portanto, também a decisão economicamente racional.</p>
+<h4>O papel da sociedade civil</h4>
+<p>Mudanças individuais importam (transporte coletivo, consumo consciente, menos desperdício), mas sozinhas não bastam. O que muda a curva é a pressão coletiva: votar e cobrar, defender o monitoramento científico e levar a educação climática para escolas e comunidades. No Brasil, o combate ao desmatamento é uma peça central dessa discussão. Vale lembrar que uma proposta orçamentária para 2027 prevê cortar verbas de instalações de monitoramento climático, incluindo Mauna Loa, e sem medição não há política baseada em evidência.</p>
+<h4>Conclusão</h4>
+<p>O CO₂ de Mauna Loa é mais do que um dado: é o registro do que estamos fazendo com o ar que todos respiramos. Todos os modelos que testamos apontam para cima, e o que muda entre eles é só a velocidade. A situação é grave, mas é mensurável, e o que se mede pode ser mudado.</p>
+</div>
+</section>
+
+
+<!-- ============ DASHBOARD ============ -->
+<section id="dashboard" class="view" hidden>
+<a class="back" href="#explorar">← Voltar ao menu</a>
+<h2>Dashboard</h2>
+<div class="card">
+<div class="ctl" id="ctl"></div>
+<div class="chart"><canvas id="cv" role="img" aria-label="Gráfico do CO₂ observado e das seis curvas ajustadas"></canvas></div>
+<div class="slider"><label for="ano">Projetar até o ano</label><input id="ano" type="range" min="2026" max="2070" value="2035"><b id="anoV">2035</b></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Qual modelo se ajusta melhor?</h3>
+<div class="scroll"><table id="rank"></table></div>
+<p style="font-size:.85rem;color:var(--mut);margin:10px 0 0">R² na escala original (ppm), calculado como 1 − SQres/SQtot.</p></div>
+<div class="card"><h3>Previsão para <span id="anoT">2035</span></h3>
+<div class="scroll"><table id="prev"></table></div>
+<p style="font-size:.85rem;color:var(--mut);margin:10px 0 0">Concentração em ppm. Movimente o controle acima para mudar o ano.</p></div>
+</div>
+<div class="note p" id="veredito"></div>
+</section>
+
+<!-- ============ ANÁLISE DO R² ============ -->
+<section id="analise" class="view" hidden>
+<a class="back" href="#explorar">← Voltar ao menu</a>
+<h2>Cinco dos seis modelos não acompanham a série</h2>
+<div class="p">
+<p>Para avaliar o comportamento histórico da concentração atmosférica média anual de dióxido de carbono (CO₂, em ppm) entre 1959 e 2025 (n = 67 anos completos, indexados por t = ano − 1959 + 1), foram ajustadas seis curvas pelo Método dos Mínimos Quadrados (MMQ): linear, exponencial, logarítmica, potência, geométrica e quadrática.</p>
+<p>Como os modelos exponencial, geométrico e de potência passam por transformação logarítmica antes da regressão linear, o coeficiente de determinação obtido diretamente pela reta linearizada (R²<sub>aula</sub>) mede a qualidade do ajuste no espaço transformado (ln y), alterando a escala da variância total. Para garantir uma comparação rigorosa entre todas as curvas, calculou-se também o R² na escala original em ppm (R²<sub>original</sub> = 1 − SQ<sub>res</sub>/SQ<sub>tot</sub>), confrontando os valores observados y<sub>i</sub> com as estimativas reconstruídas ŷ<sub>i</sub>.</p>
+</div>
+<div class="card scroll" style="margin-top:18px;margin-bottom:18px"><table id="comp"></table>
+<p style="font-size:.85rem;color:var(--mut);margin:10px 0 0">SQ<sub>tot</sub> = 71.437,4 ppm². Valor medido em 2025: 427,35 ppm. Em vermelho escuro, previsões para 2026 abaixo do que já foi medido em 2025.</p></div>
+<div class="p">
+<p>A análise conjunta do R² e das projeções futuras evidencia por que cinco dos seis modelos são insuficientes para representar o fenômeno:</p>
+<ul class="l">
+<li><b>Logarítmico (R² = 0,7144) e Potência (R²<sub>original</sub> = 0,7509 e R²<sub>aula</sub> = 0,7417):</b> ambas as curvas possuem concavidade voltada para baixo (já que y″ &lt; 0), o que mostra uma desaceleração ao longo do tempo que estagna próximo a 390 ppm. Como a concentração real de CO₂ acelera nas últimas décadas, esses ajustes geram somas de erros quadráticos superiores a 17.700 e subestimam muito tanto o início quanto o final da série.</li>
+<li><b>Linear (R² = 0,9806):</b> embora apresente um R² elevado, ela supõe uma taxa de crescimento constante de 1,67 ppm/ano. Na prática, o incremento anual passou de menos de 1 ppm/ano na década de 1960 para mais de 2,5 ppm/ano nos anos recentes, fazendo a reta acumular um resíduo de SQ<sub>res</sub> = 1.388,9 e subestimar o patamar de 2025.</li>
+<li><b>Exponencial (R²<sub>original</sub> = 0,9897 e R²<sub>aula</sub> = 0,9897) e Geométrico (R²<sub>original</sub> = 0,9897 e R²<sub>aula</sub> = 0,9897):</b> esses modelos até capturam a curvatura ascendente, mas ainda resultam em um erro quadrático total de 733,69 e estimam apenas 418,77 ppm para 2025 (o que é consideravelmente mais baixo do que deveria).</li>
+</ul>
+</div>
+</section>
+
+<!-- ============ MODELO ESCOLHIDO ============ -->
+<section id="modelo" class="view" hidden>
+<a class="back" href="#explorar">← Voltar ao menu</a>
+<h2>O modelo quadrático é o que melhor representa os dados</h2>
+<div class="card resumo">
+<p class="rot">Modelo escolhido: Quadrático</p>
+<p class="eq">y(t) = 314,91 + 0,76t + 0,0134t²<span>R² = 0,9995</span></p>
+<p>O ajuste quadrático (obtido por meio do método de Eliminação de Gauss) explica 99,95% da variância histórica do CO₂ (1959–2025) e reduz o erro quadrático total para 36,98 (quase 20x menor que o segundo lugar).</p>
+<p>Além disso, é o único modelo coerente com o patamar atual de 427,35 ppm (2025), projetando 428,60 ppm em 2026 e 452,96 ppm em 2035, enquanto as demais curvas subestimam o presente e preveem recuos irreais a curto prazo.</p>
+</div>
+<h3 style="margin-top:34px">Detalhamento da escolha</h3>
+<div class="p">
+<p>Diante desses resultados, o modelo quadrático se mostra como a função mais adequada para representar os dados. Obtido pela resolução de um sistema 3×3 por meio do método da Eliminação de Gauss, o polinômio ajustado é:</p>
+<pre>y(t) = 314,9093 + 0,7585·t + 0,0134·t²      (t = ano − 1958)</pre>
+<p>A escolha se fundamenta em três critérios:</p>
+<ol class="c">
+<li><b>Superioridade estatística e redução do erro.</b> O ajuste quadrático atinge R² = 0,999482, o que explica os 99,95% da variabilidade total da série histórica, e reduz a soma dos quadrados dos resíduos para 36,98, um erro quase vinte vezes menor que o dos modelos exponencial e geométrico.</li>
+<li><b>Coerência física nas projeções futuras.</b> É o único modelo que preserva continuidade com o comportamento recente da atmosfera. Enquanto os modelos linear, exponencial e geométrico projetam para 2026 valores inferiores à média já registrada em 2025 (427,35 ppm), o modelo quadrático projeta 428,6 ppm em 2026, 439,16 ppm em 2030 e 452,96 ppm em 2035, acompanhando a inclinação atual da curva.</li>
+<li><b>Escopo de validade.</b> Como o coeficiente quadrático é positivo (c = 0,013433 &gt; 0), a parábola cresce indefinidamente e não incorpora limites físicos de saturação ou futuras políticas globais de mitigação de emissões. Assim, o modelo quadrático é altamente confiável para descrever a trajetória histórica (1959–2025) e realizar projeções de curto e médio prazo (até 2035), devendo ser interpretado com cautela apenas em extrapolações seculares.</li>
+</ol>
+<p class="note" id="checagem">Conferência com o dado atual: a tendência diária de CO₂ em 01/12/2026 é de 428,43 ppm, e o modelo quadrático previu 428,60 ppm para a média de 2026.</p>
+</div>
+</section>
+
+<!-- ============ METODOLOGIA ============ -->
+<section id="metodo" class="view" hidden>
+<a class="back" href="#explorar">← Voltar ao menu</a>
+<h2>Metodologia</h2>
+<div class="p">
+<p>A fonte é a série mensal de CO₂ de Mauna Loa (<a href="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt">NOAA GML, co2_mm_mlo</a>). Para cada ano, calculou-se a média aritmética das 12 médias mensais em ppm. Anos sem 12 médias válidas foram descartados (1958 e 2026 estão incompletos), restando 67 anos, de 1959 a 2025. A variável temporal é t = ano − 1958.</p>
+<p>Todos os cálculos foram implementados em C++17, só com a biblioteca padrão. Os cinco modelos linearizáveis viram uma reta Y = a₀ + a₁·X, resolvida pelo sistema normal 2×2:</p>
+</div>
+<div class="card scroll"><table>
+<tr><th>Modelo</th><th>Curva</th><th>X</th><th>Y</th></tr>
+<tr><td>Linear</td><td>y = a + b·t</td><td>t</td><td>y</td></tr>
+<tr><td>Exponencial</td><td>y = a·e<sup>b·t</sup></td><td>t</td><td>ln y</td></tr>
+<tr><td>Logarítmico</td><td>y = a + b·ln t</td><td>ln t</td><td>y</td></tr>
+<tr><td>Potência</td><td>y = a·t<sup>b</sup></td><td>ln t</td><td>ln y</td></tr>
+<tr><td>Geométrico</td><td>y = b·a<sup>t</sup></td><td>t</td><td>ln y</td></tr>
+</table></div>
+<div class="p">
+<p style="margin-top:18px">O quadrático y = a + b·t + c·t² leva ao sistema normal 3×3 abaixo, resolvido por eliminação de Gauss com pivoteamento parcial e substituição regressiva, como exige o enunciado:</p>
+<pre>n·a   + Σt·b   + Σt²·c = Σy
+Σt·a  + Σt²·b  + Σt³·c = Σ(t·y)
+Σt²·a + Σt³·b  + Σt⁴·c = Σ(t²·y)</pre>
+</div>
+</section>
+
+<!-- ============ TABELAS ============ -->
+<section id="tabelas" class="view" hidden>
+<a class="back" href="#explorar">← Voltar ao menu</a>
+<h2>Tabelas e dados</h2>
+<div class="card">
+<h3>Coeficientes e R²</h3>
+<div class="scroll"><table id="coef"></table></div>
+<details><summary>Valores observados e ajustados, ano a ano</summary><div class="scroll"><table id="anual"></table></div></details>
+</div>
+<p style="margin-top:18px">Código-fonte em C++: <a href="https://github.com/Marcosfont2/co2-mmq">github.com/Marcosfont2/co2-mmq</a>.</p>
+<p>Tabelas completas do MMQ (com X, Y, X², XY, erros e parcelas do R²):</p>
+<div class="dl">
+<a href="resultados/tabela_linear.csv">Linear</a><a href="resultados/tabela_exponencial.csv">Exponencial</a><a href="resultados/tabela_logaritmico.csv">Logarítmico</a><a href="resultados/tabela_potencia.csv">Potência</a><a href="resultados/tabela_geometrico.csv">Geométrico</a><a href="resultados/tabela_quadratico.csv">Quadrático</a><a href="resultados/resumo_ajustes.csv">Resumo</a><a href="resultados/previsoes.csv">Previsões</a>
+</div>
+</section>
+
+<!-- ============ EQUIPE ============ -->
+<section id="equipe" class="home">
+<h2>Equipe</h2>
+<div class="card scroll"><table>
+<tr><th>Integrante</th><th style="text-align:left">Atividades</th></tr>
+<tr><td>Matheus Raphael</td><td class="w">Tratamento dos dados, implementação dos ajustes quadráticos com Gauss e LU e exportação das tabelas</td></tr>
+<tr><td>Marcos Fontes</td><td class="w">Coleta dos dados, ajustes linearizáveis e cálculo do R²</td></tr>
+<tr><td>Maria Eduarda Ribeiro</td><td class="w">Dashboard</td></tr>
+<tr><td>Yuri Maximiliano</td><td class="w">Pesquisa sobre a importância do CO₂ e manifesto</td></tr>
+<tr><td>Heitor Campos</td><td class="w">Análise do R² e escolha do modelo</td></tr>
+<tr><td>Diego Luan</td><td class="w">Site</td></tr>
+</table></div>
+</section>
+
+
+<!-- ============ REFERÊNCIAS ============ -->
+<section id="referencias" class="home">
+<h2>Referências</h2>
+<div class="refs">
+<h3>Dados</h3>
+<ul class="l">
+<li>NOAA Global Monitoring Laboratory. Concentração mensal de CO₂ em Mauna Loa (co2_mm_mlo). <a href="https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt">gml.noaa.gov</a></li>
+<li>Global Warming API (dados da NASA GISS e da NOAA), indicadores de temperatura, CO₂ e metano. <a href="https://global-warming.org/">global-warming.org</a></li>
+</ul>
+<h3>Textos (importância, citação e manifesto)</h3>
+<ul class="l">
+<li>Txai Suruí. Discurso na abertura da COP26, Glasgow, 2021.</li>
+<li>Met Office / Carbon Brief. “Atmospheric CO₂ rise now exceeding IPCC 1.5C pathways”, 2025. <a href="https://www.carbonbrief.org/met-office-atmospheric-co2-rise-now-exceeding-ipcc-1-5c-pathways">carbonbrief.org</a></li>
+<li>UNFCCC. Atualização do Relatório de Síntese das NDCs, novembro de 2025. <a href="https://unfccc.int/node/653428">unfccc.int</a></li>
+<li>Waidelich, P. et al. ETH Zurich, Nature Climate Change, 2024: limitar o aquecimento a 1,5 °C reduz em dois terços as perdas do PIB. <a href="https://www.eurekalert.org/news-releases/1041576">eurekalert.org</a></li>
+<li>Warren, R. et al. “The projected effect on insects, vertebrates, and plants of limiting global warming to 1.5°C rather than 2°C”. Science, 2018. <a href="https://pubmed.ncbi.nlm.nih.gov/29773751/">pubmed.ncbi.nlm.nih.gov</a></li>
+<li>Grantham Research Institute (LSE). “The macroeconomic case for investing in climate adaptation”, 2026. <a href="https://www.lse.ac.uk/granthaminstitute/publication/the-macroeconomic-case-for-investing-in-climate-adaptation/">lse.ac.uk</a></li>
+<li>R&amp;D World. “Atmospheric carbon dioxide hits record 431 ppm as Mauna Loa Observatory faces funding cuts”, maio de 2026. <a href="https://www.rdworldonline.com/atmospheric-carbon-dioxide-hits-record-431-ppm-as-mauna-loa-observatory-faces-funding-cuts/">rdworldonline.com</a></li>
+</ul>
+<h3>Imagens</h3>
+<ul class="l">
+<li>Faixa da citação: árvore isolada em área de floresta queimada na Amazônia. Amazônia Real, Flickr (amazoniareal). <a href="https://www.flickr.com/photos/amazoniareal/48603175237/in/album-72157710497660797">flickr.com</a></li>
+<li>Dashboard: brigadista combatendo incêndio. Ibama, Flickr (ibamagov). <a href="https://www.flickr.com/photos/ibamagov/55113427737/">flickr.com</a></li>
+<li>Análise do R²: solo rachado pela seca. © Greenpeace. <a href="https://media.greenpeace.org/Detail/27MZIFJB1C4EO">media.greenpeace.org</a></li>
+<li>Modelo escolhido: usina de etanol São Martinho, São Paulo. Alamy, via Dialogue Earth. <a href="https://dialogue.earth/pt-br/poluicao/mortes-poluicao-ar-industria-brasil/">dialogue.earth</a></li>
+<li>Metodologia: restos de peixe em leito seco. © Greenpeace. <a href="https://media.greenpeace.org/Detail/27MZIFJB1CSDU">media.greenpeace.org</a></li>
+<li>Tabelas: moradora diante de área devastada pela água. © Greenpeace. <a href="https://media.greenpeace.org/asset-management/27MDHUHMCJ_L?&amp;WS=SearchResults&amp;Flat=FP">media.greenpeace.org</a></li>
+<li>Código: queimada na floresta amazônica. Amazônia Real, Flickr (amazoniareal). <a href="https://www.flickr.com/photos/amazoniareal/32881957788/in/album-72157677772482558">flickr.com</a></li>
+</ul>
+</div>
+</section>
+</main>
+<footer>Cálculo Numérico, Unidade 3, UFRN. Dados: <a href="https://gml.noaa.gov/ccgg/trends/">NOAA Global Monitoring Laboratory</a>, Mauna Loa (co2_mm_mlo). Indicadores ao vivo: <a href="https://global-warming.org/">global-warming.org</a> (NASA GISS e NOAA).<br>Fotos do topo, de Análise do R² e de Tabelas: Greenpeace.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const D=[[1959,315.982],[1960,316.908],[1961,317.643],[1962,318.453],[1963,318.993],[1964,319.62],[1965,320.037],[1966,321.368],[1967,322.179],[1968,323.05],[1969,324.621],[1970,325.682],[1971,326.32],[1972,327.457],[1973,329.682],[1974,330.192],[1975,331.127],[1976,332.026],[1977,333.844],[1978,335.415],[1979,336.835],[1980,338.762],[1981,340.119],[1982,341.478],[1983,343.152],[1984,344.867],[1985,346.352],[1986,347.608],[1987,349.312],[1988,351.69],[1989,353.205],[1990,354.452],[1991,355.704],[1992,356.545],[1993,357.214],[1994,358.959],[1995,360.968],[1996,362.743],[1997,363.876],[1998,366.84],[1999,368.54],[2000,369.707],[2001,371.319],[2002,373.452],[2003,375.983],[2004,377.698],[2005,379.983],[2006,382.091],[2007,384.025],[2008,385.832],[2009,387.642],[2010,390.102],[2011,391.851],[2012,394.056],[2013,396.738],[2014,398.813],[2015,401.012],[2016,404.413],[2017,406.758],[2018,408.715],[2019,411.649],[2020,414.213],[2021,416.414],[2022,418.528],[2023,421.08],[2024,424.604],[2025,427.349]];
+const T0=D[0][0];
+const M=[
+{k:'quadratico',n:'Quadrático',f:'y = a + b·t + c·t²',a:314.90925910447675,b:0.75852946062534765,c:0.013432823224032015,r:0.999482353530045,ra:0.99948235353004011,sq:36.98,col:'#a20025',fn(t){return this.a+this.b*t+this.c*t*t}},
+{k:'exponencial',n:'Exponencial',f:'y = a·e^(b·t)',a:307.71581116599674,b:0.0045992006159648645,r:0.98972958822547419,ra:0.98972106684216266,sq:733.69,col:'#00a1e4',fn(t){return this.a*Math.exp(this.b*t)}},
+{k:'geometrico',n:'Geométrico',f:'y = b·a^t',a:1.0046097931719886,b:307.71581116599674,r:0.9897295882254733,ra:0.98972106684216266,sq:733.69,col:'#f7c600',fn(t){return this.b*Math.pow(this.a,t)}},
+{k:'linear',n:'Linear',f:'y = a + b·t',a:304.40479134328359,b:1.6719614398595273,r:0.98055776454870547,ra:0.98055776454870713,sq:1388.90,col:'#6e6e6e',fn(t){return this.a+this.b*t}},
+{k:'potencia',n:'Potência',f:'y = a·t^b',a:272.51188071697021,b:0.085502753541209037,r:0.75089681146050236,ra:0.74172160596291259,sq:17795.29,col:'#7fcff1',fn(t){return this.a*Math.pow(t,this.b)}},
+{k:'logaritmico',n:'Logarítmico',f:'y = a + b·ln t',a:261.65080955324561,b:30.648199245976603,r:0.71443580924599548,ra:0.71443580924597594,sq:20399.97,col:'#b0b0b0',fn(t){return this.a+this.b*Math.log(t)}}
+];
+const $=id=>document.getElementById(id);
+const f2=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const last=D[D.length-1][0], yLast=D[D.length-1][1];
+$('y0').textContent=T0;$('y1').textContent=last;
+const best=M.reduce((p,q)=>q.r>p.r?q:p);
+const tOf=y=>y-T0+1;
+
+// ---------- indicadores ao vivo (global-warming.org) ----------
+const API='https://global-warming.org/api/';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const get=async u=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),7000);try{const r=await fetch(API+u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(to)}};
+const fx=(v,d)=>v.toFixed(d);
+const tarefas=[
+ get('temperature-api').then(j=>{const r=j.result[j.result.length-1],v=+r.land,t=+r.time,y=Math.floor(t),m=Math.min(11,Math.floor((t-y)*12));
+  $('kTemp').textContent=(v>0?'+':'')+fx(v,2);$('sTemp').textContent=`em relação à média de 1951–1980 · ${MES[m]}/${y}`}),
+ get('co2-api').then(j=>{const r=j.co2[j.co2.length-1],v=+r.trend;
+  $('kCo2').textContent=fx(v,2);$('sCo2').textContent=`tendência diária · ${r.day.padStart(2,'0')}/${r.month.padStart(2,'0')}/${r.year}`;
+  const ano=+r.year,pq=best.fn(tOf(ano));
+  $('checagem').textContent=`Conferência com o dado atual: a tendência diária de CO₂ em ${r.day.padStart(2,'0')}/${r.month.padStart(2,'0')}/${r.year} é de ${f2(v)} ppm, e o modelo quadrático previu ${f2(pq)} ppm para a média de ${ano}.`}),
+ get('methane-api').then(j=>{const r=j.methane[j.methane.length-1],v=+r.trend,[y,m]=r.date.split('.');
+  $('kCh4').textContent=fx(v,2);$('sCh4').textContent=`tendência mensal · ${MES[(+m||1)-1]}/${y}`})
+];
+Promise.allSettled(tarefas).then(rs=>{const ok=rs.filter(r=>r.status==='fulfilled').length;
+ if(ok===3){$('dot').classList.add('on');$('status').textContent='Dados ao vivo via global-warming.org API'}
+ else if(ok>0){$('dot').classList.add('on');$('status').textContent=`Dados ao vivo via global-warming.org API (${ok} de 3; os demais são de 02/12/2026)`}
+ else $('status').textContent='Sem conexão com a API: valores de 02/12/2026 (global-warming.org)'});
+
+// ---------- dashboard ----------
+M.forEach(m=>{m.on=true;const l=document.createElement('label');
+l.innerHTML=`<input type="checkbox" checked><span class="sw" style="background:${m.col}"></span>${m.n}`;
+l.firstChild.onchange=e=>{m.on=e.target.checked;draw()};$('ctl').appendChild(l)});
+
+if(window.Chart){Chart.defaults.font.family='"Geist Mono",ui-monospace,monospace';Chart.defaults.font.size=12}
+const chart=window.Chart?new Chart($('cv'),{type:'line',data:{labels:[],datasets:[]},options:{
+responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+scales:{x:{ticks:{maxTicksLimit:12}},y:{title:{display:true,text:'CO₂ (ppm)'}}},
+plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+f2(c.parsed.y)+' ppm'}}}}}):null;
+
+function draw(){
+const fim=+$('ano').value,labels=[];
+for(let y=T0;y<=fim;y++)labels.push(y);
+if(chart){
+const ds=[{label:'Observado',data:labels.map(y=>y<=last?D[y-T0][1]:null),borderColor:'#1c1c1c',backgroundColor:'#1c1c1c',pointRadius:2.5,showLine:false}];
+M.forEach(m=>{if(m.on)ds.push({label:m.n,data:labels.map(y=>m.fn(tOf(y))),borderColor:m.col,borderWidth:m===best?3:1.8,pointRadius:0,tension:0})});
+chart.data.labels=labels;chart.data.datasets=ds;chart.update();}
+$('anoV').textContent=fim;$('anoT').textContent=fim;
+const t=tOf(fim);
+const rows=M.map(m=>({m,v:m.fn(t)})).sort((a,b)=>b.v-a.v);
+$('prev').innerHTML='<tr><th>Modelo</th><th>ppm</th><th>vs. quadrático</th></tr>'+rows.map(r=>{
+const d=r.v-best.fn(t);return`<tr${r.m===best?' class="best"':''}><td>${r.m.n}</td><td>${f2(r.v,1)}</td><td>${r.m===best?'—':(d>0?'+':'')+f2(d,1)}</td></tr>`}).join('');
+}
+$('ano').oninput=draw;
+
+const rk=[...M].sort((a,b)=>b.r-a.r);
+$('rank').innerHTML='<tr><th>Modelo</th><th>R²</th></tr>'+rk.map(m=>`<tr${m===best?' class="best"':''}><td>${m.n}<div class="bar"><i style="width:${Math.max(m.r,0)*100}%"></i></div></td><td>${f2(m.r,4)}</td></tr>`).join('');
+
+// ---------- comparação dos modelos ----------
+$('comp').innerHTML='<tr><th>Modelo</th><th>R² original</th><th>R² aula</th><th>SQ<sub>res</sub></th><th>Prev. 2025</th><th>Prev. 2026</th></tr>'+rk.map(m=>{const p25=m.fn(tOf(2025)),p26=m.fn(tOf(2026));
+return`<tr${m===best?' class="best"':''}><td>${m.n}</td><td>${f2(m.r,4)}</td><td>${f2(m.ra,4)}</td><td>${f2(m.sq,2)}</td><td>${f2(p25,2)}</td><td style="${p26<yLast?'color:#a20025;font-weight:600':''}">${f2(p26,2)}</td></tr>`}).join('');
+
+$('coef').innerHTML='<tr><th>Modelo</th><th>Curva</th><th>a</th><th>b</th><th>c</th><th>R² original</th><th>R² de aula</th></tr>'+M.map(m=>`<tr${m===best?' class="best"':''}><td>${m.n}</td><td>${m.f}</td><td>${m.a.toPrecision(7)}</td><td>${m.b.toPrecision(7)}</td><td>${m.c!==undefined?m.c.toPrecision(7):'—'}</td><td>${f2(m.r,6)}</td><td>${f2(m.ra,6)}</td></tr>`).join('');
+
+$('anual').innerHTML='<tr><th>Ano</th><th>t</th><th>Observado</th>'+M.map(m=>`<th>${m.n}</th>`).join('')+'</tr>'+D.map(([y,v])=>{const t=tOf(y);return`<tr><td>${y}</td><td>${t}</td><td>${f2(v,3)}</td>${M.map(m=>`<td>${f2(m.fn(t),3)}</td>`).join('')}</tr>`}).join('');
+
+const q=best,p35=q.fn(tOf(2035)),e35=M[1].fn(tOf(2035));
+$('veredito').innerHTML=`<b>Modelo escolhido: ${q.n}.</b> Tem o maior R² (${f2(q.r,4)}) e é o único que acompanha a aceleração da série: a taxa de crescimento passou de cerca de ${f2(q.b+2*q.c,2)} ppm por ano em ${T0} para ${f2(q.b+2*q.c*tOf(last),2)} ppm por ano em ${last}. Para 2035, projeta ${f2(p35,1)} ppm, contra ${f2(e35,1)} do exponencial. Os modelos logarítmico e potência crescem devagar demais e têm R² abaixo de 0,76. Uma ressalva: a parábola é extrapolada, então projeções muito distantes (use o controle acima) devem ser lidas com cautela.`;
+draw();
+
+// ---------- páginas abertas pelo menu de imagens ----------
+const VIEWS=[['dashboard','Dashboard'],['analise','Análise do R²'],['modelo','Modelo escolhido'],['metodo','Metodologia'],['tabelas','Tabelas']];
+VIEWS.forEach(([id],i)=>{const p=VIEWS[i-1],n=VIEWS[i+1],d=document.createElement('div');d.className='prox';
+ d.innerHTML=(p?`<a href="#${p[0]}">← ${p[1]}</a>`:'<a href="#explorar">← Voltar ao menu</a>')+(n?`<a href="#${n[0]}">${n[1]} →</a>`:'<a href="#explorar">Voltar ao menu →</a>');$(id).appendChild(d)});
+function route(){const h=location.hash.slice(1),v=VIEWS.some(([id])=>id===h)?h:null;
+ document.body.classList.toggle('vmode',!!v);
+ VIEWS.forEach(([id])=>{$(id).hidden=id!==v});
+ requestAnimationFrame(()=>{if(v){scrollTo(0,0);if(v==='dashboard'&&chart)chart.resize()}else if(h&&$(h))$(h).scrollIntoView()});}
+addEventListener('hashchange',route);route();
+
+// ---------- menu: destaca a seção visível ----------
+const links=[...document.querySelectorAll('nav a')];
+const vis=new Map();
+const io=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target.id,e.isIntersecting));
+ const at=links.find(a=>vis.get(a.getAttribute('href').slice(1)));
+ links.forEach(a=>a.classList.toggle('at',a===at))},{rootMargin:'-60px 0px -55% 0px'});
+links.forEach(a=>{const sec=document.getElementById(a.getAttribute('href').slice(1));if(sec)io.observe(sec)});
+}
+</script>
+</body>
+</html>
